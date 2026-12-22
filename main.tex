@@ -21,7 +21,7 @@
     linkcolor=blue,
     filecolor=magenta,      
     urlcolor=cyan,
-    pdftitle={Overleaf Example},
+    pdftitle={Guidelines for formatting social contact survey data},
     pdfpagemode=FullScreen,
     }
 \renewcommand{\thesection}{\arabic{section}}
@@ -43,14 +43,14 @@
 \section{Introduction and scope}
 \noindent
 As part of the web repository \href{https://socialcontactdata.org}{socialcontactdata.org}, we aim to curate and disseminate data from social contact surveys conducted worldwide.
-A common framework for data organisation and documentation facilitates data sharing, comparability across studies, and reuse in modelling and public health research. Datasets included in the repository are intended for use with for example the \href{https://lwillem.shinyapps.io/socrates_rshiny/}{SOCRATES tools} or the \href{https://cran.r-project.org/web/packages/socialmixr/index.html}{socialmixr} R package. Both rely on standardised data structures and variable definitions to enable consistent data access, validation, and downstream analysis. To support comparability and reuse, contributed datasets are required to follow a set of general formatting rules.
+A common framework for data organisation and documentation facilitates data sharing, comparability across studies, and reuse in modelling and public health research. Datasets included in the repository are intended for use with, for example, the \href{https://lwillem.shinyapps.io/socrates_rshiny/}{SOCRATES tools} or the \href{https://cran.r-project.org/web/packages/socialmixr/index.html}{socialmixr} R package. Both rely on standardised data structures and variable definitions to enable consistent data access, validation, and downstream analysis. To support comparability and reuse, contributed datasets are required to follow a set of general formatting rules.
 The key words ``must'', ``must not'', ``should'' and ``may'' in this document are used as in RFC 2119: ``must'' and ``must not'' denote requirements, ``should'' denotes a recommendation that can be departed from only for a documented reason, and ``may'' denotes an option.
 
 \npar
-Each survey should be organised as a set of relational datasets, with one csv file per data entity. For each data entity, we envision a `\_common.csv` file containing variables that are typically available across most social contact surveys contributors, and a `\_extra.csv` file containing survey-specific variables. This document describes the guidelines how to link the tables and harmonise the data format. While updating the guidelines and running data formatting, we conceived an R-package (availabale via GitHub) to run checks, which is described in appendix.
+Each survey should be organised as a set of relational datasets, with one CSV file per data entity. For each data entity, we envision a `\_common.csv' file containing variables that are typically available across most social contact surveys, and a `\_extra.csv' file containing survey-specific variables. This document describes how to link the tables and harmonise the data format. While updating the guidelines and formatting data, we developed an R package (available via GitHub) to run checks, which is described in Section~\ref{sec:checker}.
 
 \npar
-to add note on ''record'', key, table, code, string, ...
+to add note on ``record'', key, table, code, string, ...
 
 \newpage
 \section{Identifiers and naming conventions}
@@ -60,7 +60,7 @@ Each social contact survey included in the repository is assigned a unique \text
 \[
 \texttt{NAMETAG} = \texttt{NAME\_YEAR[\_SUFFIX]}
 \]
-where \texttt{NAME} corresponds to the surname of the first author of the earliest publication presenting the dataset (preferably) or the study name (if any), and \texttt{YEAR} to the year of that publication (preferably), or the year in which data collection started if there is no publication yet. The optional \texttt{SUFFIX} must be added when several surveys would otherwise get the same \texttt{NAME\_YEAR}, so that every \texttt{NAMETAG} is unique. All components are written in ASCII upper case, without diacritics, spaces or hyphens, and are separated by underscores. All files names must use the same \texttt{NAMETAG} to start.
+where \texttt{NAME} corresponds to the surname of the first author of the earliest publication presenting the dataset (preferably) or the study name (if any), and \texttt{YEAR} to the year of that publication (preferably), or the year in which data collection started if there is no publication yet. The optional \texttt{SUFFIX} must be added when several surveys would otherwise get the same \texttt{NAME\_YEAR}, so that every \texttt{NAMETAG} is unique. All components are written in ASCII upper case, without diacritics, spaces or hyphens, and are separated by underscores. All file names must start with the same \texttt{NAMETAG}.
 
 \medskip
 \noindent\textbf{Example:}
@@ -72,10 +72,10 @@ If the same authors published a second, separate survey in Belgium in the same y
 
 \medskip
 \noindent
-All data files must be provided as plain text comma-separated values (\texttt{.csv}) files, and we recommend single type names for file names, for example ''participant'' and ''contact'', instead of ''participants'' or ''contacts''.
+All data files must be provided as plain text comma-separated values (\texttt{.csv}) files, and we recommend singular names in file names, for example ``participant'' and ``contact'', instead of ``participants'' or ``contacts''.
 
 \subsection{Record and entity identifiers}
-Each survey should be organised as a set of relational datasets that relies on a set of identifiers accompanied with a dictionary file. Identifiers must be implemented as column names and are used to link records across data tables, and documented in the dictionary. See Table \label{tab:datafiles} for the minimal files each survey data set should contain.
+Each survey should be organised as a set of relational datasets that rely on a set of identifiers, accompanied by a dictionary file. Identifiers must be implemented as column names and documented in the dictionary; they are used to link records across data tables. See Table~\ref{tab:datafiles} for the minimal files each survey dataset should contain.
 
 \begin{table}[h]
 \caption{Required files and relational structure}
@@ -129,11 +129,11 @@ Each survey should be organised as a set of relational datasets that relies on a
 % \end{itemize}
 
 \npar
-All variable names defined in this guideline are case-sensitive and must match their definitions exactly. Earlier datasets (e.g.\ \texttt{socialmixr::polymod}) use \texttt{cont\_id} to link the contact common and extra files. Other datasets might have been using \texttt{Part\_ID}, \texttt{participant\_id}, or \texttt{partID}. In most cases, either spelling can be used as key as long as it is identical in every file of a record, but new submissions must use \texttt{cnt\_id} or \texttt{part\_id}. Deviations might prevent correct parsing.
+All variable names defined in this guideline are case-sensitive and must match their definitions exactly. Earlier datasets (e.g.\ \texttt{socialmixr::polymod}) use \texttt{cont\_id} to link the contact common and extra files. Other datasets may use \texttt{Part\_ID}, \texttt{participant\_id}, or \texttt{partID}. In most cases, either spelling can be used as key as long as it is identical in every file of a record, but new submissions must use \texttt{cnt\_id} and \texttt{part\_id}. Deviations might prevent correct parsing.
 
 \npar
 The name of each file must start with the corresponding \texttt{NAMETAG}, and all files of a record must carry the same \texttt{NAMETAG}; a file with another prefix makes the record non-compliant.
-Other information, not covered by the table above may be added for specific information, if their file name starts with the \texttt{NAMETAG} (e.g.\ \texttt{NAMETAG\_timeuse.csv} or \texttt{NAMETAG\_participants\_location.csv}). A \texttt{.csv} file without the \texttt{NAMETAG} prefix must not be part of the database. Note that all \texttt{.csv} files with a shared column name are likely to be merged with the main files. 
+Other files, not covered by the table above, may be added for specific information, if their file name starts with the \texttt{NAMETAG} (e.g.\ \texttt{NAMETAG\_timeuse.csv} or \texttt{NAMETAG\_participants\_location.csv}). A \texttt{.csv} file without the \texttt{NAMETAG} prefix must not be part of the database. Note that all \texttt{.csv} files with a shared column name are likely to be merged with the main files. 
 
 \subsection{Missing values}
 \label{sec:missing}
@@ -148,16 +148,16 @@ All data files must be plain text files with the following properties:
     \item a comma (\texttt{,}) as field delimiter and a point (\texttt{.}) as decimal separator;
     \item fields are quoted only when necessary (e.g.\ when they contain a comma, a quote or a line break);
     \item line endings may be LF or CRLF.
-    \item \textbf{Boolean variables} must be coded \texttt{TRUE} or \texttt{FALSE} (upper case, unquoted). Other codings (\texttt{0/1}, \texttt{1/2}, \texttt{Y/N}, \texttt{T/F}, yes/no) are not allowed. Existing datasets that use \texttt{0/1} could be read by the \href{https://cran.r-project.org/web/packages/socialmixr/index.html}{socialmixr} package, but they should be converted when re-submitted.
+    \item \textbf{Boolean variables} must be coded \texttt{TRUE} or \texttt{FALSE} (upper case, unquoted). Other codings (\texttt{0/1}, \texttt{1/2}, \texttt{Y/N}, \texttt{T/F}, yes/no) are not allowed. Existing datasets that use \texttt{0/1} can be read by the \href{https://cran.r-project.org/web/packages/socialmixr/index.html}{socialmixr} package, but they should be converted when re-submitted.
     \item \textbf{Dates} must be written in \texttt{YYYYMMDD} format.
-    \item Identifiers or codes could be entered numerical (e.g., 1, 2, 3) instead of text, but we use the type ''string'' to denote that this information should be used as a categorical variable.
+    \item Identifiers or codes may be entered as numbers (e.g.\ 1, 2, 3) instead of text, but we use the type ``string'' to denote that this information should be treated as a categorical variable.
     \item All ages and age bounds, for participants and contacts, are expressed in completed years as whole numbers (integers, no decimals).
-    \item The lower bound of an age interval is inclusive and the upper bound is exclusive (e.g.\ the category 40--45 covers ages 40 up to, but not including, 45). The dictionary file must state this convention
+    \item The lower bound of an age interval is inclusive and the upper bound is exclusive (e.g.\ the category 40--45 covers ages 40 up to, but not including, 45). The dictionary file must state this convention.
 \end{itemize}
 
 \subsection{Longitudinal and panel studies}
 \label{sec:longitudinal}
-   In longitudinal or panel studies, individuals may be observed on multiple survey occasions. In such cases, time-varying information must be represented using separate primary keys. Specifically, \texttt{part\_id} must uniquely identify each individuals--survey instance and must remain unique across the entire submission. A \texttt{panel\_id} should be used to identify the same underlying individual across multiple survey rounds or waves and must be provided in the \texttt{[NAMETAG]\_participant\_extra.csv} file. Information about the timing of each survey should be listed in \texttt{[NAMETAG]\_sday.csv}.
+   In longitudinal or panel studies, individuals may be observed on multiple survey occasions. In such cases, time-varying information must be represented using separate primary keys. Specifically, \texttt{part\_id} must uniquely identify each individual--survey instance and must remain unique across the entire submission. A \texttt{panel\_id} should be used to identify the same underlying individual across multiple survey rounds or waves and must be provided in the \texttt{[NAMETAG]\_\allowbreak{}participant\_\allowbreak{}extra.csv} file. Information about the timing of each survey should be listed in \texttt{[NAMETAG]\_sday.csv}.
 
    
 
@@ -198,20 +198,20 @@ All data files must be plain text files with the following properties:
 \draw[line] (panel.south) -- (occ3.north);
 
 \end{tikzpicture}
-\caption{Schematic representation of participant identifiers in longitudinal studies. The adopted id's or wave names are fully arbitrary and given as example, only to make clear that \texttt{part\_id} should be unique per \mbox{individual--survey} combination. The \texttt{panel\_id} links the different questionnaires of one person.}
+\caption{Schematic representation of participant identifiers in longitudinal studies. The IDs and wave names shown are arbitrary examples, only meant to make clear that \texttt{part\_id} should be unique per \mbox{individual--survey} combination. The \texttt{panel\_id} links the different questionnaires of one person.}
 \end{figure}
 
 \section{File specifications} 
-\label{sec:file_spesifications}
+\label{sec:file_specifications}
 
-For each data entity, contributors should distinguish between a \textbf{common file}, containing variables that are typically available across most social contact surveys and an \textbf{extra file}, containing survey-specific variables that are not part of the common data structure. The \textbf{common} and \textbf{extra} files for a given data entity can be merged using the primary key.
+For each data entity, contributors should distinguish between a \textbf{common file}, containing variables that are typically available across most social contact surveys, and an \textbf{extra file}, containing survey-specific variables that are not part of the common data structure. The \textbf{common} and \textbf{extra} files for a given data entity can be merged using the primary key.
 The extra file must contain only variables that are not included in the corresponding common file; variables defined in the common file must not be duplicated. The identifier columns (\texttt{part\_id}, \texttt{hh\_id}, \texttt{cnt\_id}) must never be \texttt{NA}.
 
 \npar
-The sections below specify the required variables for each \textbf{common} data file, grouped by data entity. If a variable was not collected in a given survey, the column must still be included and filled with \texttt{NA} values. As such, a variable that was not collected is filled with \texttt{NA} in every row, but the column stays. We have 2 exceptions for ''recommended'' columns for the survey day information. 
+The sections below specify the required variables for each \textbf{common} data file, grouped by data entity. If a variable was not collected in a given survey, the column must still be included and filled with \texttt{NA} values. As such, a variable that was not collected is filled with \texttt{NA} in every row, but the column stays. There are two exceptions: the ``recommended'' columns for the survey day information. 
 
 \npar
-The \textbf{extra} files may contain an arbitrary set of variables in addition to the primary key, which ensures a one-to-one match between records across data tables.  Apart from the primary key, an extra file must contain only variables that are not in the common file. Duplicated columns might cause merge issues. Note that a file with repeated primary keys (i.e., \texttt{part\_id}) is interpreted as longitudinal data. As such, for example time-use information is best provided in multiple columns in the participant extra file (e.g.\ \texttt{time\_use\_location\_1}, \texttt{time\_use\_distance\_1}). The columns of the extra files are not specified by these guidelines, because they depend on the study. However, Appendix~\ref{app:extra} lists columns that existing records use, with suggested names and formats. 
+The \textbf{extra} files may contain an arbitrary set of variables in addition to the primary key, which ensures a one-to-one match between records across data tables.  Apart from the primary key, an extra file must contain only variables that are not in the common file. Duplicated columns might cause merge issues. Note that a file with repeated primary keys (i.e., \texttt{part\_id}) is interpreted as longitudinal data. Time-use information, for example, is therefore best provided in multiple columns in the participant extra file (e.g.\ \texttt{time\_use\_location\_1}, \texttt{time\_use\_distance\_1}). The columns of the extra files are not specified by these guidelines, because they depend on the study. However, Appendix~\ref{app:extra} lists columns that existing records use, with suggested names and formats. 
 
 
 
@@ -251,7 +251,7 @@ The \textbf{extra} files may contain an arbitrary set of variables in addition t
     \toprule
     \textbf{Column} & \textbf{Type} & \textbf{Coding} & \textbf{Notes} \\
     \midrule
-    \texttt{part\_id} & string & unique identifier & Primary key; unique within the submission. Uniquely identifies each individuals--survey instance.\\
+    \texttt{part\_id} & string & unique identifier & Primary key; unique within the submission. Uniquely identifies each individual--survey instance.\\
     \texttt{hh\_id} & string & household identifier & Foreign key to the household common file; must not be \texttt{NA}. If no household information was collected, use \texttt{hh\_id = part\_id}. \\
     \texttt{part\_age\_exact} &  integer & years &
     Exact age in completed years, as a whole number (no decimals; children under one year are coded \texttt{0}). \\
@@ -265,7 +265,7 @@ The \textbf{extra} files may contain an arbitrary set of variables in addition t
     years &
     Upper bound of estimated age interval; \texttt{NA} for an open-ended category, which must then be explained in the dictionary. \\
 
-    \texttt{part\_gender} & string & \texttt{F}, \texttt{M}, \texttt{O} & The letter ''\texttt{O}'' denotes a non-binary or other gender category as defined by the original survey. \\
+    \texttt{part\_gender} & string & \texttt{F}, \texttt{M}, \texttt{O} & The letter ``\texttt{O}'' denotes a non-binary or other gender category as defined by the original survey. \\
     \bottomrule
     \end{tabularx}
     \end{table}
@@ -273,16 +273,16 @@ The \textbf{extra} files may contain an arbitrary set of variables in addition t
 \npar
 If exact age in completed years is known, it should be recorded in \texttt{part\_age\_exact} and both \texttt{part\_age\_est\_min} and \texttt{part\_age\_est\_max} must be set to \texttt{NA}. If age is reported as a range or estimated interval, the lower and upper bounds must be recorded in \texttt{part\_age\_est\_min} and \texttt{part\_age\_est\_max}, respectively, and \texttt{part\_age\_exact} must be set to \texttt{NA}. Age information must not be provided redundantly across these fields.
 Because the upper bound is exclusive, an interval with equal bounds (e.g.\ 40--40) is empty: give a single age in the exact-age column, or the next category limit as upper bound.
-Note that for a longitudinal surveys, \texttt{panel\_id} should be used to identify the same
+Note that for longitudinal surveys, \texttt{panel\_id} should be used to identify the same
 underlying individual across multiple survey rounds or waves and must be provided in the
-[NAMETAG] participant extra.csv file.
+\texttt{[NAMETAG]\_participant\_extra.csv} file.
 
 \subsection{\texttt{[NAMETAG]\_contact\_common.csv}}
    % \item \textbf{Contacts common file} (file name: \texttt{NAMETAG\_contact\_common.csv})\\
-The contacts common file contains contact-level information. Each record corresponds to one contact reported by one participant on one survey day. Contacts that were imputed or aggregated (i.e.\ not individually reported by the participant) must be identified as such in the contacts extra file. 
+The contact common file contains contact-level information. Each record corresponds to one contact reported by one participant on one survey day. Contacts that were imputed or aggregated (i.e.\ not individually reported by the participant) must be identified as such in the contact extra file. 
 
 \npar
-Multiple location indicators may be \texttt{TRUE} for a single contact if applicable. If the location of a contact was not collected, all six location indicators must be \texttt{NA}, not \texttt{FALSE}. If studies collect additional or alternative location categories beyond those defined in the common file (e.g.\ kindergarten, family visit), these must be stored in the contacts extra file, though the corresponding common indicator must still be set (e.g.\ kindergarten or day care sets \texttt{cnt\_school} to \texttt{TRUE}. The information to be included and the required order are the following:
+Multiple location indicators may be \texttt{TRUE} for a single contact if applicable. If the location of a contact was not collected, all six location indicators must be \texttt{NA}, not \texttt{FALSE}. If studies collect additional or alternative location categories beyond those defined in the common file (e.g.\ kindergarten, family visit), these must be stored in the contact extra file, though the corresponding common indicator must still be set (e.g.\ kindergarten or day care sets \texttt{cnt\_school} to \texttt{TRUE}). The information to be included and the required order are the following:
         
     \begin{table}[H]
     \centering
@@ -406,7 +406,7 @@ Multiple location indicators may be \texttt{TRUE} for a single contact if applic
         \texttt{country} &
         string &
         ISO alpha-2 code &
-        Country in which the survey data were collected, encoded using ISO 3166-1 alpha-2 (e.g.\ \texttt{BE} for Belgium, and \texttt{FR} for France). This information is required and must never be \texttt{NA}. Namibia is written as the ISO alpha-3 code \texttt{NAM}, because its alpha-2 code \texttt{NA} is read as a missing value by much software; the string \texttt{NA} is not accepted as a country. If the survey covers several countries, or a region that is not a country, write this as text instead of a code (e.g.\ \texttt{multiple countries}, or the name of the region) and describe it in the dictionary; the checker reports such text as a warning. \\
+        Country in which the survey data were collected, encoded using ISO 3166-1 alpha-2 (e.g.\ \texttt{BE} for Belgium and \texttt{FR} for France). This information is required and must never be \texttt{NA}. Namibia is written as the ISO alpha-3 code \texttt{NAM}, because its alpha-2 code \texttt{NA} is read as a missing value by much software; the string \texttt{NA} is not accepted as a country. If the survey covers several countries, or a region that is not a country, write this as text instead of a code (e.g.\ \texttt{multiple countries}, or the name of the region) and describe it in the dictionary; the checker reports such text as a warning. \\
 
         \texttt{hh\_size} &
         integer / string &
@@ -419,7 +419,7 @@ Multiple location indicators may be \texttt{TRUE} for a single contact if applic
 
 \subsection{\texttt{[NAMETAG]\_sday.csv}}
 %    \item \textbf{Survey day file} (file name: \texttt{NAMETAG\_sday.csv})\\
-    The survey day file contains metadata describing the calendar date associated with each \texttt{part\_id}. It has one row per participant record and no extra file. We adopt a minimal design but foresee two optional columns \texttt{holiday} and \texttt{wave} beyond the date columns. Other survey-specific variables about the survey day (e.g.\ a study day number or a weekend indicator) should be added to (\texttt{part\_extra}).
+    The survey day file contains metadata describing the calendar date associated with each \texttt{part\_id}. It has one row per participant record and no extra file. We adopt a minimal design but foresee two optional columns, \texttt{holiday} and \texttt{wave}, beyond the date columns. Other survey-specific variables about the survey day (e.g.\ a study day number or a weekend indicator) should be added to the participant extra file (\texttt{participant\_extra}).
 
     \begin{table}[H]
     \centering
@@ -437,7 +437,7 @@ Multiple location indicators may be \texttt{TRUE} for a single contact if applic
     \texttt{sday\_id} &
     string &
     \texttt{YYYYMMDD} &
-    The date on which the diary or questionnaire was filled in. (not a unique identifier) \\
+    The date on which the diary or questionnaire was filled in (not a unique identifier). \\
     
     \texttt{day} &
     integer &
@@ -477,31 +477,31 @@ Multiple location indicators may be \texttt{TRUE} for a single contact if applic
 
 \subsection{\texttt{[NAMETAG]\_dictionary.xlsx}}
    % \item \textbf{Dictionary file} (file name: \texttt{NAMETAG\_dictionary.xlsx} or \texttt{NAMETAG\_dictionary.xls})
-    The dictionary file documents all variables included in the submitted datasets. It must include all variables of the data set. The dictionary must be organised as a spreadsheet (\texttt{.xlsx} or \texttt{.xls}) with one sheet per data file. The sheet name is the file name without the NAMETAG and without \texttt{.csv} (\texttt{participant\_common}, \texttt{contact\_common}, \texttt{hh\_common}, \texttt{sday}, \texttt{participant\_extra}, \ldots). Explanations, contacts or notes about the study go on a separate sheet called \texttt{INDEX} or \texttt{README}, not above the table.
+    The dictionary file documents all variables included in the submitted datasets. It must include all variables of the dataset. The dictionary must be organised as a spreadsheet (\texttt{.xlsx} or \texttt{.xls}) with one sheet per data file. The sheet name is the file name without the \texttt{NAMETAG} and without \texttt{.csv} (\texttt{participant\_common}, \texttt{contact\_common}, \texttt{hh\_common}, \texttt{sday}, \texttt{participant\_extra}, \ldots). Explanations, contacts or notes about the study go on a separate sheet called \texttt{INDEX} or \texttt{README}, not above the table.
 
     \npar
     Each sheet is a plain table. Its header is in the first row and has exactly the four column names \texttt{variable}, \texttt{description}, \texttt{type} and \texttt{values}; further columns (e.g.\ unit or question text) may follow. There is one row per variable, in the order of the data file.
     
     \begin{itemize}
         \item \texttt{variable} is the column name exactly as in the CSV header, without extra spaces.
-        \item \texttt{type} equals  \texttt{integer}, \texttt{numeric}, \texttt{string}, \texttt{boolean}, \texttt{date} or \texttt{code}.
-        \item \texttt{values} gives the explaination of codes for categorical valiables, the range for numerical values or (e.g.\ \texttt{0--110}), mentions \texttt{free text} when this is the case, or states what \texttt{NA} means for the variable when this is not obvious. For a variable with a fixed set of options, we advice the the notation of \texttt{code = label}  separated by semicolons, e.g.\ \texttt{1 = (almost) daily; 2 = about once a week}. Every code that occurs in the data must be listed. 
+        \item \texttt{type} is one of \texttt{integer}, \texttt{numeric}, \texttt{string}, \texttt{boolean}, \texttt{date} or \texttt{code}.
+        \item \texttt{values} gives the explanation of codes for categorical variables or the range for numerical values (e.g.\ \texttt{0-110}), mentions \texttt{free text} when this is the case, or states what \texttt{NA} means for the variable when this is not obvious. For a variable with a fixed set of options, we advise the notation \texttt{code = label}, separated by semicolons, e.g.\ \texttt{1 = (almost) daily; 2 = about once a week}. Every code that occurs in the data must be listed. 
 \end{itemize}
     
     The spreadsheet format is chosen for the current version because it is readable by people and by software. Other formats that are both human- and machine-readable may be considered in future versions of these guidelines. A \texttt{.csv} dictionary may not be part of the published record, because software such as socialmixr tries to merge every \texttt{.csv} file of a record.
 
   
 \subsection{\texttt{NAMETAG\_location.csv} (optional)}
-    We recommend to not provide postal codes, coordinates, municipality names or any text as reported by the participan codes in a public database to limit reidentificaiton. However, geographic information about the participants may be provided in an optional file with one row per \texttt{part\_id} and the columns \texttt{part\_region} and \texttt{part\_province} (ISO 3166-2 codes). Finer geographic information (e.g.\ municipality name or code) could be stored in a restricted file (e.g.\ \texttt{NAMETAG\_location\_restricted.csv}) that is not part of the published record.
+    We recommend not providing postal codes, coordinates, municipality names or any text as reported by the participants in a public database, to limit reidentification. However, geographic information about the participants may be provided in an optional file with one row per \texttt{part\_id} and the columns \texttt{part\_region} and \texttt{part\_province} (ISO 3166-2 codes). Finer geographic information (e.g.\ municipality name or code) could be stored in a restricted file (e.g.\ \texttt{NAMETAG\_location\_restricted.csv}) that is not part of the published record.
 
 \section{Automated checking}
 \label{sec:checker}
-The rules in this document are implemented in the R package \texttt{contactdataformat}, developed by the SOCRATES team. The function \texttt{check\_contact\_data()} reads a folder with the files of one record, checks it against the rules below and writes a report; it never changes the data. Each finding in the report has a rule number, a severity, the file and column concerned, the number of rows that fail and example row numbers. The report states \texttt{PASS} when there is no finding that needs an update, \texttt{PASS WITH WARNINGS} when there are only warnings, and \texttt{MANDATORY UPDATES NEEDED} when at least one error must be resolved before the record can be submitted. The package is publicly available at \url{https://github.com/lwillem/contactdataformat}. Running the checker and resolving its findings is the responsibility of the owner of the repository (Zenodo record), before the record is submitted (Section~\ref{sec:workflow}).
+The rules in this document are implemented in the R package \texttt{contactdataformat}, developed by the SOCRATES team. The function \texttt{check\_contact\_data()} reads a folder with the files of one record, checks them against the rules below and writes a report; it never changes the data. Each finding in the report has a rule number, a severity, the file and column concerned, the number of rows that fail and example row numbers. The report states \texttt{PASS} when there is no finding that needs an update, \texttt{PASS WITH WARNINGS} when there are only warnings, and \texttt{MANDATORY UPDATES NEEDED} when at least one error must be resolved before the record can be submitted. The package is publicly available at \url{https://github.com/lwillem/contactdataformat}. Running the checker and resolving its findings is the responsibility of the owner of the repository (Zenodo record), before the record is submitted (Section~\ref{sec:workflow}).
 
 \section{Zenodo submission and metadata requirements}
 \label{sec:zenodo}
 
-Formatted datasets are disseminated via a \href{https://zenodo.org}{Social Contact Data Zenodo community} community to support interconnectivity, long-term archiving, versioning, and reuse. The Zenodo record is the source of the citation of the dataset. New releases of the same survey should be new versions of the same record (the Zenodo button \textit{New version}), so that all versions share one concept DOI. The record must be ''published'' and its files must be open access, because they are downloaded without authentication. Each Zenodo dataset should correspond to a single survey implementation with a unique \texttt{NAMETAG} in the file names. To ensure datasets are discoverable and interoperable, contributors must adhere to the following requirements. \\ 
+Formatted datasets are disseminated via a \href{https://zenodo.org}{Social Contact Data Zenodo community} to support interconnectivity, long-term archiving, versioning, and reuse. The Zenodo record is the source of the citation of the dataset. New releases of the same survey should be new versions of the same record (the Zenodo button \textit{New version}), so that all versions share one concept DOI. The record must be ``published'' and its files must be open access, because they are downloaded without authentication. Each Zenodo dataset should correspond to a single survey implementation with a unique \texttt{NAMETAG} in the file names. To ensure datasets are discoverable and interoperable, contributors must adhere to the following requirements.
 
 %For example, the R package \href{https://github.com/epiforecasts/contactsurveys}{contactsurveys} downloads a record by its DOI; its function \texttt{get\_citation()} builds the citation (BibTeX, APA and other styles) from the metadata of the record, and \texttt{download\_survey()} stores the title, the family names of the creators, the year, the version and the references in a file \texttt{NAMETAG\_reference.json} next to the data, from which \href{https://cran.r-project.org/web/packages/socialmixr/index.html}{socialmixr} reports the source of the survey. Incomplete metadata therefore give an incomplete citation. The conventions below follow what these functions read.
 
@@ -509,12 +509,12 @@ Formatted datasets are disseminated via a \href{https://zenodo.org}{Social Conta
 \noindent \textbf{Required fields}
 \begin{itemize}
     \item \textbf{Title}: names the survey, the country (or region) and the period of data collection, e.g.\ \textit{Social contact survey in Belgium, 2010--2011}. The title is printed as such in the citation; it does not contain the version number or the \texttt{NAMETAG}.
-    \item \textbf{Creators}: every author is a separate person entry with family name and given name(s) (Zenodo: \textit{Family name, Given names}); affiliation and ORCID are recommended. Organisations are not entered as creator. The order of the creators is the order of the citation).
+    \item \textbf{Creators}: every author is a separate person entry with family name and given name(s) (Zenodo: \textit{Family name, Given names}); affiliation and ORCID are recommended. Organisations are not entered as creators. The order of the creators is the order of the citation.
     \item \textbf{Publication date}: set when the record is published. It can differ from the year in the \texttt{NAMETAG}.
     \item \textbf{Version}: a numeric scheme such as \texttt{v1.0}, \texttt{v1.1}. A new version is created for any change affecting data content, structure, or documentation. The version is shown in the citation as \textit{Version v1.0}.
     \item \textbf{Description}: the survey design, the sample, the period and the geographic scope; for surveys that cover only part of a country (e.g.\ a region), the region is stated here. The title, description, dates and geographic scope must be consistent with the contents of the submitted data files, including the \texttt{country} column.
     \item \textbf{Community}: all submissions should be associated with the \textit{Social Contact Data} Zenodo community.
-    \item \textbf{License}: an open license is stated (CC BY 4.0 is recommended).
+    \item \textbf{License}: an open licence is stated (CC BY 4.0 is recommended).
 \end{itemize}
 
 \medskip
@@ -535,7 +535,7 @@ To make a dataset available through \href{https://socialcontactdata.org}{socialc
     \item Format the dataset according to the data formatting guidelines described in this document.
     \item Upload the formatted dataset and accompanying documentation to \href{https://zenodo.org}{Zenodo}.
     \item Indicate the Zenodo community \textit{Social Contact Data}.
-    \item Contact the \href{https://socialcontactdata.org}{socialcontactdata.org} team to request that the Zenodo record to be linked and indexed on the platform.
+    \item Contact the \href{https://socialcontactdata.org}{socialcontactdata.org} team to request that the Zenodo record be linked and indexed on the platform.
 \end{enumerate}
 
 
@@ -550,7 +550,7 @@ Questions regarding data formatting or submission should be directed to:
 \section{Optional columns in the extra files}
 \label{app:extra}
 
-The extra files (Section~\ref{sec:file_spesifications}) hold survey-specific variables, so the guidelines do not prescribe their columns and the checker does not test them, apart from the key column and the rules that apply to all files (e.g.\ a column name must not occur in another file). This appendix lists the columns that existing records use, as a starting point for new records: where a concept occurs in several records, use the suggested name and format so that records stay comparable, and describe every column in the dictionary. Names follow the prefixes \texttt{part\_\allowbreak{}}, \texttt{hh\_\allowbreak{}} and \texttt{cnt\_\allowbreak{}} of the common files, are written in lower case and contain only letters, digits and underscores. A name in angle brackets (e.g.\ \texttt{<k>}) stands for a number or a label. Variables that are defined in a common file, such as \texttt{country} and \texttt{hh\_\allowbreak{}size}, or the date columns of the survey-day file, do not belong in an extra file: they were found there in some records and must be moved. The survey-day file has no extra file of its own; its survey-specific variables are listed under the participant extra file.
+The extra files (Section~\ref{sec:file_specifications}) hold survey-specific variables, so the guidelines do not prescribe their columns and the checker does not test them, apart from the key column and the rules that apply to all files (e.g.\ a column name must not occur in another file). This appendix lists the columns that existing records use, as a starting point for new records: where a concept occurs in several records, use the suggested name and format so that records stay comparable, and describe every column in the dictionary. Names follow the prefixes \texttt{part\_\allowbreak{}}, \texttt{hh\_\allowbreak{}} and \texttt{cnt\_\allowbreak{}} of the common files, are written in lower case and contain only letters, digits and underscores. A name in angle brackets (e.g.\ \texttt{<k>}) stands for a number or a label. Variables that are defined in a common file, such as \texttt{country} and \texttt{hh\_\allowbreak{}size}, or the date columns of the survey-day file, do not belong in an extra file: they were found there in some records and must be moved. The survey-day file has no extra file of its own; its survey-specific variables are listed under the participant extra file.
 
 \noindent The tables, one per extra file, are based on the dictionaries of 50 records (the Zenodo community and test records, 2025--2026). They illustrate what is common and are not a list of required or recommended variables.
 
@@ -584,7 +584,7 @@ The extra files (Section~\ref{sec:file_spesifications}) hold survey-specific var
     \texttt{child\_\allowbreak{}care}, \texttt{child\_\allowbreak{}relationship}, \texttt{part\_\allowbreak{}school\_\allowbreak{}year} & code / string & Proxy and child participants: day care or school attendance, relationship of the person filling in to the child, school year; \texttt{child\_\allowbreak{}nationality}. \\
     health items & boolean / numeric / code & Optional health information, one column per item: \texttt{part\_\allowbreak{}height} (cm), \texttt{part\_\allowbreak{}weight} (kg), \texttt{part\_\allowbreak{}bmi}, \texttt{medical\_\allowbreak{}risk} and \texttt{chronic\_\allowbreak{}status} (\texttt{TRUE}/\texttt{FALSE}), \texttt{flu\_\allowbreak{}vaccine}, \texttt{covid\_\allowbreak{}vaccine}, \texttt{part\_\allowbreak{}covid\_\allowbreak{}test}, \texttt{ili\_\allowbreak{}status}, and questionnaire items such as \texttt{eq5d\_\allowbreak{}mob} or \texttt{gfi\_\allowbreak{}*} with the instrument named in the dictionary. \\
     \texttt{diary\_\allowbreak{}weight} & numeric & Sampling or post-stratification weight; no \texttt{NA} allowed (rule R39), so leave the column out if there is no weight. Seen as \texttt{weight}, \texttt{sample\_\allowbreak{}weight}. \\
-    \texttt{time\_\allowbreak{}use\_\allowbreak{}location\_\allowbreak{}<k>}, \texttt{time\_\allowbreak{}use\_\allowbreak{}distance\_\allowbreak{}<k>} & code / numeric & Time-use information in wide format, one column per period \texttt{k} (see Section~\ref{sec:file_spesifications}). \\
+    \texttt{time\_\allowbreak{}use\_\allowbreak{}location\_\allowbreak{}<k>}, \texttt{time\_\allowbreak{}use\_\allowbreak{}distance\_\allowbreak{}<k>} & code / numeric & Time-use information in wide format, one column per period \texttt{k} (see Section~\ref{sec:file_specifications}). \\
 \end{longtable}
 }
 
