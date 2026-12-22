@@ -133,7 +133,7 @@ All variable names defined in this guideline are case-sensitive and must match t
 
 \npar
 The name of each file must start with the corresponding \texttt{NAMETAG}, and all files of a record must carry the same \texttt{NAMETAG}; a file with another prefix makes the record non-compliant.
-Other files, not covered by the table above, may be added for specific information, if their file name starts with the \texttt{NAMETAG} (e.g.\ \texttt{NAMETAG\_timeuse.csv} or \texttt{NAMETAG\_participants\_location.csv}). A \texttt{.csv} file without the \texttt{NAMETAG} prefix must not be part of the database. Note that all \texttt{.csv} files with a shared column name are likely to be merged with the main files. 
+Other files, not covered by the table above, may be added for specific information, if their file name starts with the \texttt{NAMETAG} (e.g.\ \texttt{NAMETAG\_timeuse.csv}). A \texttt{.csv} file without the \texttt{NAMETAG} prefix must not be part of the database. Note that all \texttt{.csv} files with a shared column name are likely to be merged with the main files. 
 
 \subsection{Missing values}
 \label{sec:missing}
@@ -208,10 +208,10 @@ For each data entity, contributors should distinguish between a \textbf{common f
 The extra file must contain only variables that are not included in the corresponding common file; variables defined in the common file must not be duplicated. The identifier columns (\texttt{part\_id}, \texttt{hh\_id}, \texttt{cnt\_id}) must never be \texttt{NA}.
 
 \npar
-The sections below specify the required variables for each \textbf{common} data file, grouped by data entity. If a variable was not collected in a given survey, the column must still be included and filled with \texttt{NA} values. As such, a variable that was not collected is filled with \texttt{NA} in every row, but the column stays. There are two exceptions: the ``recommended'' columns for the survey day information. 
+The sections below specify the required variables for each \textbf{common} data file, grouped by data entity. If a variable was not collected in a given survey, the column must still be included and filled with \texttt{NA} values. There are two exceptions: the ``recommended'' columns for the survey day information. 
 
 \npar
-The \textbf{extra} files may contain an arbitrary set of variables in addition to the primary key, which ensures a one-to-one match between records across data tables.  Apart from the primary key, an extra file must contain only variables that are not in the common file. Duplicated columns might cause merge issues. Note that a file with repeated primary keys (i.e., \texttt{part\_id}) is interpreted as longitudinal data. Time-use information, for example, is therefore best provided in multiple columns in the participant extra file (e.g.\ \texttt{time\_use\_location\_1}, \texttt{time\_use\_distance\_1}). The columns of the extra files are not specified by these guidelines, because they depend on the study. However, Appendix~\ref{app:extra} lists columns that existing records use, with suggested names and formats. 
+The \textbf{extra} files may contain an arbitrary set of variables in addition to the primary key, which ensures a one-to-one match between records across data tables.  Duplicated columns in the common and extra files might cause merge issues. The primary key must not be repeated in an extra file: software such as socialmixr reads a repeated \texttt{part\_id} as longitudinal data. Time-use information, for example, is therefore best provided in multiple columns in the participant extra file (e.g.\ \texttt{time\_use\_location\_1}, \texttt{time\_use\_distance\_1}). The columns of the extra files are not specified by these guidelines, because they depend on the study. However, Appendix~\ref{app:extra} lists columns that existing records use, with suggested names and formats. 
 
 
 
@@ -273,16 +273,13 @@ The \textbf{extra} files may contain an arbitrary set of variables in addition t
 \npar
 If exact age in completed years is known, it should be recorded in \texttt{part\_age\_exact} and both \texttt{part\_age\_est\_min} and \texttt{part\_age\_est\_max} must be set to \texttt{NA}. If age is reported as a range or estimated interval, the lower and upper bounds must be recorded in \texttt{part\_age\_est\_min} and \texttt{part\_age\_est\_max}, respectively, and \texttt{part\_age\_exact} must be set to \texttt{NA}. Age information must not be provided redundantly across these fields.
 Because the upper bound is exclusive, an interval with equal bounds (e.g.\ 40--40) is empty: give a single age in the exact-age column, or the next category limit as upper bound.
-Note that for longitudinal surveys, \texttt{panel\_id} should be used to identify the same
-underlying individual across multiple survey rounds or waves and must be provided in the
-\texttt{[NAMETAG]\_participant\_extra.csv} file.
 
 \subsection{\texttt{[NAMETAG]\_contact\_common.csv}}
    % \item \textbf{Contacts common file} (file name: \texttt{NAMETAG\_contact\_common.csv})\\
 The contact common file contains contact-level information. Each record corresponds to one contact reported by one participant on one survey day. Contacts that were imputed or aggregated (i.e.\ not individually reported by the participant) must be identified as such in the contact extra file. 
 
 \npar
-Multiple location indicators may be \texttt{TRUE} for a single contact if applicable. If the location of a contact was not collected, all six location indicators must be \texttt{NA}, not \texttt{FALSE}. If studies collect additional or alternative location categories beyond those defined in the common file (e.g.\ kindergarten, family visit), these must be stored in the contact extra file, though the corresponding common indicator must still be set (e.g.\ kindergarten or day care sets \texttt{cnt\_school} to \texttt{TRUE}). The information to be included and the required order are the following:
+Multiple location indicators may be \texttt{TRUE} for a single contact if applicable. If the location of a contact was not collected, all six location indicators must be \texttt{NA}, not \texttt{FALSE}. Hence, a contact with a known location needs at least one \texttt{TRUE}. If studies collect additional or alternative location categories beyond those defined in the common file (e.g.\ kindergarten, family visit), these must be stored in the contact extra file, though the corresponding common indicator must still be set (e.g.\ kindergarten or day care sets \texttt{cnt\_school} to \texttt{TRUE}). The information to be included and the preferred order are the following:
         
     \begin{table}[H]
     \centering
@@ -350,7 +347,7 @@ Multiple location indicators may be \texttt{TRUE} for a single contact if applic
     \texttt{cnt\_otherplace} &
     boolean &
     \texttt{TRUE/FALSE} &
-    Contact occurred at any other location that is not their home, work or school, or occurred during transport or leisure activities.\\
+    Contact occurred at any location other than home, work, school, transport or leisure.\\
     
     \texttt{frequency\_multi} &
     string / integer &
@@ -492,11 +489,11 @@ Multiple location indicators may be \texttt{TRUE} for a single contact if applic
 
   
 \subsection{\texttt{NAMETAG\_location.csv} (optional)}
-    We recommend not providing postal codes, coordinates, municipality names or any text as reported by the participants in a public database, to limit reidentification. However, geographic information about the participants may be provided in an optional file with one row per \texttt{part\_id} and the columns \texttt{part\_region} and \texttt{part\_province} (ISO 3166-2 codes). Finer geographic information (e.g.\ municipality name or code) could be stored in a restricted file (e.g.\ \texttt{NAMETAG\_location\_restricted.csv}) that is not part of the published record.
+Geographic information about the participants may be provided in an optional file with one row per \texttt{part\_id} and the columns \texttt{part\_region} and \texttt{part\_province} (ISO 3166-2 codes). Finer geographic information (e.g.\ municipality name or code) could be stored in a restricted file (e.g.\ \texttt{NAMETAG\_location\_restricted.csv}) that is not part of the published record. Do not provide postal codes, coordinates, municipality names or any text as reported by the participants in a public database, to limit reidentification.
 
 \section{Automated checking}
 \label{sec:checker}
-The rules in this document are implemented in the R package \texttt{contactdataformat}, developed by the SOCRATES team. The function \texttt{check\_contact\_data()} reads a folder with the files of one record, checks them against the rules below and writes a report; it never changes the data. Each finding in the report has a rule number, a severity, the file and column concerned, the number of rows that fail and example row numbers. The report states \texttt{PASS} when there is no finding that needs an update, \texttt{PASS WITH WARNINGS} when there are only warnings, and \texttt{MANDATORY UPDATES NEEDED} when at least one error must be resolved before the record can be submitted. The package is publicly available at \url{https://github.com/lwillem/contactdataformat}. Running the checker and resolving its findings is the responsibility of the owner of the repository (Zenodo record), before the record is submitted (Section~\ref{sec:workflow}).
+The rules in this document are implemented in the R package \texttt{contactdataformat}, developed by the SOCRATES team. The function \texttt{check\_contact\_data()} reads a folder with the files of one record, checks the formatting and writes a report; it never changes the data. Each finding in the report has a rule number, a severity, the file and column concerned, the number of rows that fail and example row numbers. The report states \texttt{PASS} when there is no finding that needs an update, \texttt{PASS WITH WARNINGS} when there are only warnings, and \texttt{MANDATORY UPDATES NEEDED} when at least one error must be resolved before the record can be submitted. The package is publicly available at \url{https://github.com/lwillem/contactdataformat}. Running the checker and resolving its findings is the responsibility of the owner of the repository (Zenodo record), before the record is submitted (Section~\ref{sec:workflow}).
 
 \section{Zenodo submission and metadata requirements}
 \label{sec:zenodo}
@@ -567,9 +564,9 @@ The extra files (Section~\ref{sec:file_specifications}) hold survey-specific var
 \endhead
 \bottomrule
 \endfoot
-    \texttt{part\_\allowbreak{}id} & id & Key column, identical to \texttt{part\_\allowbreak{}id} in the participant common file; the only identifier in this file. \\
-    \texttt{panel\_\allowbreak{}id} & id & Same value for the same person in every round of a panel (Section~\ref{sec:longitudinal}). \\
-    \texttt{study\_\allowbreak{}day} & integer & Survey-day variable: number of the diary day within the study period of a participant (1, 2, \ldots) when participants reported several days; each day is its own \texttt{part\_\allowbreak{}id} record (Section~\ref{sec:longitudinal}). Seen as \texttt{studyday}. Weekday and weekend are not repeated here, because they follow from \texttt{dayofweek} in the survey-day file. \\
+    \texttt{part\_\allowbreak{}id} & id & Key column, identical to \texttt{part\_\allowbreak{}id} in the participant common file. \\
+    \texttt{panel\_\allowbreak{}id} & id & Same value for the same person in every round of a panel). \\
+    \texttt{study\_\allowbreak{}day} & integer & Survey-day variable: number of the diary day within the study period of a participant (1, 2, \ldots) when participants reported several days; each day is its own \texttt{part\_\allowbreak{}id} record (Section~\ref{sec:longitudinal}). Seen as \texttt{studyday}. Weekday is not repeated here, because it follows from \texttt{dayofweek} in the survey-day file. \\
     \texttt{assigned\_\allowbreak{}date} & date & Survey-day variable: date (\texttt{YYYYMMDD}) on which the participant was asked to report, when it differs from the fill-in date \texttt{sday\_\allowbreak{}id}. Seen as \texttt{assign\_date}. \\
     \texttt{part\_\allowbreak{}education} & code & Highest completed education level. Suggested: ISCED 2011 levels 0--8, otherwise own categories with the full code list in the dictionary. Also seen as \texttt{education\_\allowbreak{}level}, \texttt{educational\_\allowbreak{}attainment}. \\
     \texttt{part\_\allowbreak{}occupation} & code & Main occupational status (e.g.\ 1 working, 2 retired, 3 at home, 4 unemployed, 5 in education, 6 other). Also seen as \texttt{part\_\allowbreak{}job}, \texttt{activity\_\allowbreak{}status}; a detailed variant is \texttt{part\_\allowbreak{}occupation\_\allowbreak{}detail}. \\
@@ -583,7 +580,7 @@ The extra files (Section~\ref{sec:file_specifications}) hold survey-specific var
     \texttt{work\_\allowbreak{}contacts}, \texttt{work\_\allowbreak{}contacts\_\allowbreak{}nr} & boolean / integer & Whether the participant had many work contacts, and how many; related: \texttt{class\_\allowbreak{}size} (persons sharing a classroom), \texttt{part\_\allowbreak{}attend\_\allowbreak{}work\_\allowbreak{}week}. \\
     \texttt{child\_\allowbreak{}care}, \texttt{child\_\allowbreak{}relationship}, \texttt{part\_\allowbreak{}school\_\allowbreak{}year} & code / string & Proxy and child participants: day care or school attendance, relationship of the person filling in to the child, school year; \texttt{child\_\allowbreak{}nationality}. \\
     health items & boolean / numeric / code & Optional health information, one column per item: \texttt{part\_\allowbreak{}height} (cm), \texttt{part\_\allowbreak{}weight} (kg), \texttt{part\_\allowbreak{}bmi}, \texttt{medical\_\allowbreak{}risk} and \texttt{chronic\_\allowbreak{}status} (\texttt{TRUE}/\texttt{FALSE}), \texttt{flu\_\allowbreak{}vaccine}, \texttt{covid\_\allowbreak{}vaccine}, \texttt{part\_\allowbreak{}covid\_\allowbreak{}test}, \texttt{ili\_\allowbreak{}status}, and questionnaire items such as \texttt{eq5d\_\allowbreak{}mob} or \texttt{gfi\_\allowbreak{}*} with the instrument named in the dictionary. \\
-    \texttt{diary\_\allowbreak{}weight} & numeric & Sampling or post-stratification weight; no \texttt{NA} allowed (rule R39), so leave the column out if there is no weight. Seen as \texttt{weight}, \texttt{sample\_\allowbreak{}weight}. \\
+    \texttt{diary\_\allowbreak{}weight} & numeric & Sampling or post-stratification weight; no \texttt{NA} allowed, so leave the column out if there is no weight. Seen as \texttt{weight}, \texttt{sample\_\allowbreak{}weight}. \\
     \texttt{time\_\allowbreak{}use\_\allowbreak{}location\_\allowbreak{}<k>}, \texttt{time\_\allowbreak{}use\_\allowbreak{}distance\_\allowbreak{}<k>} & code / numeric & Time-use information in wide format, one column per period \texttt{k} (see Section~\ref{sec:file_specifications}). \\
 \end{longtable}
 }
