@@ -45,10 +45,9 @@
 \noindent
 As part of the web repository \href{https://socialcontactdata.org}{socialcontactdata.org}, we aim to curate and disseminate data from social contact surveys conducted worldwide.
 A common framework for data organisation and documentation facilitates data sharing, comparability across studies, and reuse in modelling and public health research. Datasets included in the repository are intended for use with, for example, the \href{https://lwillem.shinyapps.io/socrates_rshiny/}{SOCRATES tools} or the \href{https://cran.r-project.org/web/packages/socialmixr/index.html}{socialmixr} R package. Both rely on standardised data structures and variable definitions to enable consistent data access, validation, and downstream analysis. To support comparability and reuse, contributed datasets are required to follow a set of general formatting rules.
-The key words ``must'', ``must not'', ``should'' and ``may'' in this document are used as in RFC 2119: ``must'' and ``must not'' denote requirements, ``should'' denotes a recommendation that can be departed from only for a documented reason, and ``may'' denotes an option.
 
 \npar
-Each survey should be organised as a set of relational tables, with one CSV file per data entity. For each data entity, we envision a `\_common.csv' file containing variables that are typically available across most social contact surveys, and a `\_extra.csv' file containing survey-specific variables. This document describes how to link the tables and harmonise the data format. While updating the guidelines and formatting data, we developed an R package (available via GitHub) to run checks, which is described in Section~\ref{sec:checker}.
+Each survey should be organised as a set of relational tables, with one CSV file per data entity. For each data entity, we envision a `\_common.csv' file containing variables that are typically available across most social contact surveys, and a `\_extra.csv' file containing survey-specific variables. This document describes how to link the tables and harmonise the data format. The key words ``must'', ``must not'', ``should'' and ``may'' in this document are used as in RFC 2119: ``must'' and ``must not'' denote requirements, ``should'' denotes a recommendation that can be departed from only for a documented reason, and ``may'' denotes an option. While updating the guidelines and formatting data, we developed an R package (available via GitHub) to run checks, which is described in Section~\ref{sec:checker}.
 
 \npar
 Throughout this document, a \textbf{dataset} is the complete set of files of one survey, published together on Zenodo with its metadata (e.g.\ title, creators, version and DOI). A \textbf{table} is one CSV file of a dataset, holding one data entity (participants, contacts, households or survey days). A table consists of \textbf{rows}, each describing one participant diary, one contact, one household or one survey day, and \textbf{columns}, each holding one variable. A \textbf{key} is a column that identifies a row (primary key) or refers to a row in another table (foreign key). The dictionary gives each column one of five \textbf{data types}: \texttt{string} (text, used for identifiers, free text and dates written as \texttt{YYYYMMDD}), \texttt{code} (a value from a fixed list, such as a gender or a duration class, with the meaning of each value given in the dictionary), \texttt{integer} (whole number), \texttt{numeric} (number with or without decimals) and \texttt{boolean} (\texttt{TRUE} or \texttt{FALSE}). A CSV file does not store data types, so identifiers and codes written as digits are still of type \texttt{string} or \texttt{code}.
@@ -66,9 +65,7 @@ where \texttt{NAME} corresponds to the surname of the first author of the earlie
 \medskip
 \noindent\textbf{Example:}
 For a social contact survey conducted in Belgium and published by Doe et al.\ in 2012, the corresponding \texttt{NAMETAG} is:
-\[
 \texttt{DOE\_2012\_BELGIUM}.
-\]
 If the same authors published a second, separate survey in Belgium in the same year (e.g.\ a household survey), a suffix distinguishes the two, for example \texttt{DOE\_2012\_BELGIUM\_HOUSEHOLD}.
 
 \medskip
@@ -86,19 +83,19 @@ Each survey should be organised as a set of relational tables that rely on a set
     \toprule
     \textbf{File} & \textbf{Description} &
     \textbf{Primary key}\footnotemark[1] &
-    \textbf{Foreign key(s)}\footnotemark[2] \\
+    \textbf{Foreign key}\footnotemark[2] \\
     \midrule
-    \texttt{[NAMETAG]\_participant} &
+    \texttt{[NAMETAG]\_participant\_common} &
     Participant-level information &
     \texttt{part\_id} &
     \texttt{hh\_id} \\
     
-    \texttt{[NAMETAG]\_contact} &
+    \texttt{[NAMETAG]\_contact\_common} &
     Contact-level social interactions &
     \texttt{cnt\_id} &
     \texttt{part\_id} \\
     
-    \texttt{[NAMETAG]\_hh} &
+    \texttt{[NAMETAG]\_hh\_common} &
     Household-level information &
     \texttt{hh\_id} &
     -- \\
@@ -119,6 +116,8 @@ Each survey should be organised as a set of relational tables that rely on a set
 \footnotetext[1]{A primary key uniquely identifies rows within a table.}
 \footnotetext[2]{A foreign key references a primary key in another table to enable linkage across files.}
 
+Geographic information may be provided in an optional file called \texttt{NAMETAG\_location} with one row per \texttt{part\_id}.
+
 % Each identifier has a unique and well-defined role and must be used consistently across files.
 
 % \begin{itemize}
@@ -129,7 +128,7 @@ Each survey should be organised as a set of relational tables that rely on a set
 %     \item \texttt{panel\_id}: identifies the same underlying individual across multiple survey rounds or waves (optional).
 % \end{itemize}
 
-\npar
+\clearpage
 All variable names defined in this guideline are case-sensitive and must match their definitions exactly. Earlier datasets (e.g.\ \texttt{socialmixr::polymod}) use \texttt{cont\_id} to link the contact common and extra files. Other datasets may use \texttt{Part\_ID}, \texttt{participant\_id}, or \texttt{partID}. In most cases, either spelling can be used as key as long as it is identical in every file of a dataset, but new submissions must use \texttt{cnt\_id} and \texttt{part\_id}. Deviations might prevent correct parsing.
 
 \npar
@@ -149,8 +148,8 @@ All data files must be plain text files with the following properties:
     \item a comma (\texttt{,}) as field delimiter and a point (\texttt{.}) as decimal separator;
     \item fields are quoted only when necessary (e.g.\ when they contain a comma, a quote or a line break);
     \item line endings may be LF or CRLF.
-    \item \textbf{Boolean variables} must be coded \texttt{TRUE} or \texttt{FALSE} (upper case, unquoted). Other codings (\texttt{0/1}, \texttt{1/2}, \texttt{Y/N}, \texttt{T/F}, yes/no) are not allowed. Existing datasets that use \texttt{0/1} can be read by the \href{https://cran.r-project.org/web/packages/socialmixr/index.html}{socialmixr} package, but they should be converted when re-submitted.
-    \item \textbf{Dates} must be written in \texttt{YYYYMMDD} format.
+    \item Boolean variables must be coded \texttt{TRUE} or \texttt{FALSE} (upper case, unquoted). Other codings (\texttt{0/1}, \texttt{1/2}, \texttt{Y/N}, \texttt{T/F}, yes/no) are not allowed. Existing datasets that use \texttt{0/1} can be read by the \href{https://cran.r-project.org/web/packages/socialmixr/index.html}{socialmixr} package, but they should be converted when re-submitted.
+    \item Dates must be written in \texttt{YYYYMMDD} format.
     \item All ages and age bounds, for participants and contacts, are expressed in completed years as whole numbers (integers, no decimals).
     \item The lower bound of an age interval is inclusive and the upper bound is exclusive (e.g.\ the category 40--45 covers ages 40 up to, but not including, 45). The dictionary file must state this convention.
 \end{itemize}
@@ -498,7 +497,7 @@ The rules in this document are implemented in the R package \texttt{contactdataf
 \section{Zenodo submission and metadata requirements}
 \label{sec:zenodo}
 
-Formatted datasets are disseminated via a \href{https://zenodo.org}{Social Contact Data Zenodo community} to support interconnectivity, long-term archiving, versioning, and reuse. The metadata on Zenodo are the source of the citation of the dataset. New releases of the same survey should be new versions of the same dataset (the Zenodo button \textit{New version}), so that all versions share one concept DOI. The dataset must be ``published'' and its files must be open access, because they are downloaded without authentication. Each Zenodo dataset should correspond to a single survey implementation with a unique \texttt{NAMETAG} in the file names. To ensure datasets are discoverable and interoperable, contributors must adhere to the following requirements.
+Formatted datasets are disseminated via a \href{https://zenodo.org/communities/social_contact_data/}{Social Contact Data Zenodo community} to support interconnectivity, long-term archiving, versioning, and reuse. The metadata on Zenodo are the source of the citation of the dataset. New releases of the same survey should be new versions of the same dataset (the Zenodo button \textit{New version}), so that all versions share one concept DOI. The dataset must be ``published'' and its files must be open access, because they are downloaded without authentication. Each Zenodo dataset should correspond to a single survey implementation with a unique \texttt{NAMETAG} in the file names. To ensure datasets are discoverable and interoperable, contributors must adhere to the following requirements.
 
 %For example, the R package \href{https://github.com/epiforecasts/contactsurveys}{contactsurveys} downloads a dataset by its DOI; its function \texttt{get\_citation()} builds the citation (BibTeX, APA and other styles) from the metadata of the dataset, and \texttt{download\_survey()} stores the title, the family names of the creators, the year, the version and the references in a file \texttt{NAMETAG\_reference.json} next to the data, from which \href{https://cran.r-project.org/web/packages/socialmixr/index.html}{socialmixr} reports the source of the survey. Incomplete metadata therefore give an incomplete citation. The conventions below follow what these functions read.
 
