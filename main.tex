@@ -133,7 +133,7 @@ All variable names defined in this guideline are case-sensitive and must match t
 
 \npar
 The name of each file must start with the corresponding \texttt{NAMETAG}, and all files of a dataset must carry the same \texttt{NAMETAG}; a file with another prefix makes the dataset non-compliant.
-Other files, not covered by the table above, may be added for specific information, if their file name starts with the \texttt{NAMETAG} (e.g.\ \texttt{NAMETAG\_timeuse.csv}). A \texttt{.csv} file without the \texttt{NAMETAG} prefix must not be part of the dataset. Note that all \texttt{.csv} files with a shared column name are likely to be merged with the main files. 
+Other files, not covered by the table above, may be added for specific information, if their file name starts with the \texttt{NAMETAG} (e.g.\ \texttt{NAMETAG\_timeuse.csv}). A \texttt{.csv} file without the \texttt{NAMETAG} prefix must not be part of the dataset. Note that \texttt{socialmixr} merges such a file only if it shares a column with the participant or contact data and the merge does not duplicate rows. Otherwise it warns that it could not merge the file, and the content is not part of the loaded data. Variables needed for analysis therefore belong in a file with a key from \texttt{participant\_common} or \texttt{contact\_common}.
 
 \subsection{Missing values}
 \label{sec:missing}
