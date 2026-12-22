@@ -40,6 +40,7 @@
 \begin{document}
 \maketitle \vspace{-1.2cm}
 
+
 \section{Introduction and scope}
 \label{sec:intro}
 \noindent
@@ -50,7 +51,7 @@ A common framework for data organisation and documentation facilitates data shar
 Each survey should be organised as a set of relational tables, with one table per data entity. This document describes how to link the tables and harmonise the data format. The key words ``must'', ``must not'', ``should'' and ``may'' in this document are used as in RFC 2119: ``must'' and ``must not'' denote requirements, ``should'' denotes a recommendation that can be departed from only for a documented reason, and ``may'' denotes an option. While updating the guidelines and formatting data, we developed an R package (available at \url{https://github.com/lwillem/contactdataformat}) to run checks.
 
 \npar
-Throughout this document, a \textbf{dataset} is the complete set of files of one survey, published together on Zenodo with its metadata (e.g.\ title, creators, version and DOI). A \textbf{table} is one CSV file of a dataset, holding one data entity (participants, contacts, households or survey days). A table consists of \textbf{rows}, each describing one participant diary, one contact, one household or one survey day, and \textbf{columns}, each holding one variable. A \textbf{key} is a column that identifies a row (primary key) or refers to a row in another table (foreign key). The dictionary gives each column one of five \textbf{data types}: \texttt{string} (text, used for identifiers, free text and dates written as \texttt{YYYYMMDD}), \texttt{code} (a value from a fixed list, such as a gender or a duration class, with the meaning of each value given in the dictionary), \texttt{integer} (whole number), \texttt{numeric} (number with or without decimals) and \texttt{boolean} (\texttt{TRUE} or \texttt{FALSE}). A CSV file does not store data types, so identifiers and codes written as digits are still of type \texttt{string} or \texttt{code}.
+Throughout this document, a \textbf{dataset} is the complete set of files of one survey, published together on Zenodo with its metadata (e.g.\ title, creators, version and DOI). A \textbf{table} is one CSV file of a dataset, holding one data entity (participants, contacts, households or survey days). A table consists of \textbf{rows}, each describing one participant diary, one contact, one household or one survey day, and \textbf{columns}, each holding one variable. A \textbf{key} is a column that identifies a row (primary key) or refers to a row in another table (foreign key). The dictionary gives each column one of five \textbf{data types}: \texttt{string} (text, used for identifiers, free text and dates written as \texttt{YYYYMMDD}), \texttt{code} (a value from a fixed list, such as a gender or a duration class, with the meaning of each value given in the dictionary), \texttt{integer} (whole number), \texttt{numeric} (number with or without decimals) and \texttt{boolean} (\texttt{TRUE} or \texttt{FALSE}). A CSV file does not store data types, so identifiers and codes written as digits are still of type \texttt{string} or \texttt{code}. Note that we commonly use ``cnt'' for ``contact'' and ``hh'' for ``household''.
 
 \newpage
 \section{Identifiers and naming conventions}
@@ -116,7 +117,6 @@ Each survey should be organised as a set of relational tables that rely on a set
 \footnotetext[1]{A primary key uniquely identifies rows within a table.}
 \footnotetext[2]{A foreign key references a primary key in another table to enable linkage across files.}
 
-Geographic information may be provided in an optional file called \texttt{NAMETAG\_location} with one row per \texttt{part\_id}.
 
 % Each identifier has a unique and well-defined role and must be used consistently across files.
 
@@ -212,6 +212,8 @@ The sections below specify the required variables for each \textbf{common} data 
 \npar
 The \textbf{extra} files may contain an arbitrary set of variables in addition to the primary key, which ensures a one-to-one match between rows across tables.  Duplicated columns in the common and extra files might cause merge issues. The primary key must not be repeated in an extra file: software such as socialmixr reads a repeated \texttt{part\_id} as longitudinal data. Time-use information, for example, is therefore best provided in multiple columns in the participant extra file (e.g.\ \texttt{time\_use\_location\_1}, \texttt{time\_use\_distance\_1}). The columns of the extra files are not specified by these guidelines, because they depend on the study. However, Appendix~\ref{app:extra} lists columns that existing datasets use, with suggested names and formats. 
 
+\npar
+Geographic information about the participants may be included in the \texttt{participant\_extra} file or could be kept in a separate file such as \texttt{[NAMETAG]\_participant\_location.csv}. This table should be structured with one row per \texttt{part\_id} and columns such as \texttt{part\_postal\_code}, \texttt{part\_region} and \texttt{part\_province}. Be cautious when providing postal codes, coordinates, municipality names or any text as reported by the participants in a public dataset, because of the risk of reidentification. Using a separate file, which can be automatically merged based on the primary key, makes it possible to include or exclude location information without changing the \texttt{participant\_extra} file. 
 
 
 \begin{comment}
@@ -486,9 +488,8 @@ Multiple location indicators may be \texttt{TRUE} for a single contact if applic
     
     The spreadsheet format is chosen for the current version because it is readable by people and by software. Other formats that are both human- and machine-readable may be considered in future versions of these guidelines. A \texttt{.csv} dictionary must not be part of the published dataset, because software such as socialmixr tries to merge every \texttt{.csv} file of a dataset.
 
-  
-\subsection{\texttt{NAMETAG\_location.csv} (optional)}
-Geographic information about the participants may be provided in an optional file with one row per \texttt{part\_id} and the columns \texttt{part\_region} and \texttt{part\_province} (ISO 3166-2 codes). Finer geographic information (e.g.\ municipality name or code) could be stored in a restricted file (e.g.\ \texttt{NAMETAG\_location\_restricted.csv}) that is not part of the published dataset. Do not provide postal codes, coordinates, municipality names or any text as reported by the participants in a public dataset, to limit reidentification.
+
+
 
 \section{Automated checking}
 \label{sec:checker}

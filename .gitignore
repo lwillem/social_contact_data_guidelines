@@ -2,3 +2,13 @@ _md_source
 test
 zenodo
 archive
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+/main.pdf
