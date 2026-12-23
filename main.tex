@@ -152,6 +152,7 @@ All data files must be plain text files with the following properties:
     \item Dates must be written in \texttt{YYYYMMDD} format.
     \item All ages and age bounds, for participants and contacts, are expressed in completed years as whole numbers (integers, no decimals).
     \item The lower bound of an age interval is inclusive and the upper bound is exclusive (e.g.\ the category 40--45 covers ages 40 up to, but not including, 45). The dictionary file must state this convention.
+    \item Open-ended age categories must be closed with a number: if one age bound is given, the other must not be \texttt{NA}. The data owner makes this assumption once: a category without a lower bound starts at \texttt{0}, and a category without an upper bound (e.g.\ 65 and older) gets a realistic upper bound (e.g.\ \texttt{100}, which covers ages up to 99). The dictionary file must state that the category was open-ended and which bound was chosen.
 \end{itemize}
 
 \subsection{Longitudinal and panel studies}
@@ -264,7 +265,7 @@ Geographic information about the participants may be included in the \texttt{par
     \texttt{part\_age\_est\_max} &
     integer &
     years &
-    Upper bound of estimated age interval; \texttt{NA} for an open-ended category, which must then be explained in the dictionary. \\
+    Upper bound of estimated age interval; a chosen upper bound for an open-ended category. \\
 
     \texttt{part\_gender} & code & \texttt{F}, \texttt{M}, \texttt{O} & The letter ``\texttt{O}'' denotes a non-binary or other gender category as defined by the original survey. \\
     \bottomrule
@@ -318,7 +319,7 @@ Multiple location indicators may be \texttt{TRUE} for a single contact if applic
     \texttt{cnt\_age\_est\_max} &
     integer &
     years &
-    Upper bound of estimated age interval. \\
+    Upper bound of estimated age interval; a chosen upper bound for an open-ended category. \\
     
     \texttt{cnt\_home} &
     boolean &
